@@ -59,7 +59,8 @@ jobs:
           if [[ "$PAYLOAD" == klogsrv ]]; then
             make -f Makefile.ps5 clean all
           else
-            make clean all
+            dependency_cflags="$("$PS5_PAYLOAD_SDK/bin/prospero-pkg-config" --cflags libmicrohttpd microdns libsmb2)"
+            make clean all CC="$PS5_PAYLOAD_SDK/bin/prospero-clang $dependency_cflags -I$PS5_PAYLOAD_SDK/target/user/homebrew/include"
           fi
           mkdir -p out
           cp "${PAYLOAD}-ps5.elf" "out/${PAYLOAD}-sdk050-ps5.elf"
