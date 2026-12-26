@@ -209,6 +209,7 @@ class ShellController {
   // gamepad input and keeps its focus meanwhile).
   bool text_input_active() const { return text_request_.has_value(); }
 
+  bool phone_command(const std::string& command);
  private:
   class TabClient;
   friend class TabClient;

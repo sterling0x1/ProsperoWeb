@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <ctime>
 #include <utility>
 
@@ -717,6 +718,49 @@ int ShellController::content_top() const {
 
 core::Vec2 ShellController::to_view(core::Vec2 window_pos) const {
   return {window_pos.x, window_pos.y - static_cast<float>(content_top())};
+}
+
+bool ShellController::phone_command(const std::string& cmd) {
+  using A = core::Action;
+  if (cmd == "ping") return true;
+  if (text_request_ || focus_ != Focus::Page) return false;
+  if (cmd.starts_with("url https://") || cmd.starts_with("url http://")) {
+    navigate(cmd.substr(4));
+  } else if (cmd.starts_with("text ") || cmd == "erase" || cmd == "enter") {
+    auto* view = active_view();
+    if (!view || !text_input_focused_) return false;
+    if (cmd.starts_with("text ")) {
+      view->insert_text(cmd.substr(5));
+    } else {
+      const unsigned code = cmd == "erase" ? 8 : 13;
+      view->key(code, 0, true, std::string());
+      view->key(code, 0, false, std::string());
+    }
+  } else if (cmd.starts_with("move ") || cmd.starts_with("scroll ")) {
+    int x=0, y=0;
+    if (std::sscanf(cmd.c_str()+cmd.find(' ')+1,"%6d %6d",&x,&y)!=2) return false;
+    if (cmd.starts_with("scroll ")) {
+      scroll_active(x,y);
+    } else {
+      const auto p=pointer_.position();
+      pointer_.set_position({p.x+x,p.y+y});
+      pointer_idle_seconds_=0;
+      pointer_hidden_by_mouse_=false;
+      pointer_moved_=true;
+      send_page_pointer_move();
+    }
+  } else if (cmd=="click") {
+    click_at_pointer();
+    since_click_=-1.0f;
+  } else if (cmd=="back") run_page_action(A::Back);
+  else if (cmd=="forward") run_page_action(A::Forward);
+  else if (cmd=="reload") run_page_action(A::Reload);
+  else if (cmd=="new") run_page_action(A::NewTab);
+  else if (cmd=="close") run_page_action(A::CloseTab);
+  else if (cmd=="next") run_page_action(A::NextTab);
+  else if (cmd=="prev") run_page_action(A::PrevTab);
+  else return false;
+  return true;
 }
 
 void ShellController::click_at_pointer() {

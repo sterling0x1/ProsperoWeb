@@ -34,6 +34,7 @@
 #define PRWB_BOOT_CRUMB(s) ((void)0)
 #endif
 
+#include "remote.hpp"
 namespace prosperoweb::frontend {
 
 namespace {
@@ -731,6 +732,10 @@ void Ps5App::frame() {
   if (addons_) {
     addons_->pump();  // finish a background filter-list refresh, daily cadence
   }
+  static pwremote::Server phone_server;
+  phone_server.tick([this](const std::string& cmd) {
+    return controller_->phone_command(cmd);
+  });
   controller_->tick(dt);
   composite_and_present();
   collect_and_log_stats(now);
