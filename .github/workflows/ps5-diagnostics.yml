@@ -50,7 +50,7 @@ jobs:
           unzip -q /tmp/sdk.zip -d /tmp/sdk-extracted
           test -x /tmp/sdk-extracted/ps5-payload-sdk/bin/prospero-clang
           sudo mkdir -p "$PS5_PAYLOAD_SDK"
-          sudo cp -a /tmp/sdk-extracted/ps5-payload-sdk/. "$PS5_PAYLOAD_SDK/"
+          sudo rsync -a /tmp/sdk-extracted/ps5-payload-sdk/ "$PS5_PAYLOAD_SDK/"
           test -x "$PS5_PAYLOAD_SDK/bin/prospero-clang"
       - name: Build unmodified utility
         env:
