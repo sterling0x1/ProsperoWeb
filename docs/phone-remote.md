@@ -12,6 +12,17 @@ Use a full HTTP or HTTPS URL. Slide one finger to move, tap to click and
 use two fingers to scroll. Tap an editable field with the phone pointer before
 using **Insert text**. Close any console keyboard, menu or dialog first.
 
+## Checking the connection
+
+If pairing fails, verify that both devices are on the same local network
+and the address on the TV matches the console's current IPv4 address.
+Select **New QR** and scan again. Opening the phone URL without its
+pairing fragment will show **Scan QR again**.
+
+If the phone reports **Connected** but a command fails, switch to a normal
+web page and close any open dialog. Try opening https://example.org/ first.
+The remote only accepts page text when an editable field has focus.
+
 ## Access and limitations
 
 The HTTP server listens on IPv4 port 8791 while the browser runs. Only a
